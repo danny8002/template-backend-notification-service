@@ -88,8 +88,6 @@ namespace web_app.Controllers
         [HttpPost("sendNotification")]
         public async Task<IActionResult> SendNotification([FromQuery] string user)
         {
-            Debugger.Launch();
-
             if (string.IsNullOrEmpty(user))
             {
                 return BadRequest(new { Message = "User parameter is required" });
