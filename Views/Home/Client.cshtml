@@ -1,0 +1,112 @@
+@{
+    ViewData["Title"] = "Client";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Client Page</h1>
+    
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Client Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>User:</strong></label>
+                            <div class="form-control-plaintext bg-light p-2 rounded" id="user">
+                                @ViewBag.User
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Location:</strong></label>
+                            <div class="form-control-plaintext bg-light p-2 rounded" id="location">
+                                @ViewBag.Location
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <button id="getLongSummaryBtn" class="btn btn-primary" type="button">Get Long Weather Summary</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Long Summary Response Section -->
+                <div id="longSummarySection" class="card mt-4" style="display: none;">
+                    <div class="card-header">
+                        <h3>Long Weather Summary Response</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="loadingSpinner" class="text-center" style="display: none;">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Fetching weather summary...</p>
+                        </div>
+                        <pre id="longSummaryResponse" class="bg-light p-3 rounded" style="white-space: pre-wrap; word-wrap: break-word; max-height: 400px; overflow-y: auto;"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const getLongSummaryBtn = document.getElementById('getLongSummaryBtn');
+    const longSummarySection = document.getElementById('longSummarySection');
+    const longSummaryResponse = document.getElementById('longSummaryResponse');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    
+    getLongSummaryBtn.addEventListener('click', function() {
+        // Get user and location from ViewBag values
+        const userElement = document.getElementById('user');
+        const locationElement = document.getElementById('location');
+        
+        const user = userElement ? userElement.textContent.trim() : '';
+        const location = locationElement ? locationElement.textContent.trim() : '';
+        
+        if (!user || !location) {
+            longSummaryResponse.textContent = 'Error: User or Location information is missing';
+            longSummarySection.style.display = 'block';
+            return;
+        }
+        
+        // Show loading state
+        longSummarySection.style.display = 'block';
+        loadingSpinner.style.display = 'block';
+        longSummaryResponse.style.display = 'none';
+        getLongSummaryBtn.disabled = true;
+        getLongSummaryBtn.textContent = 'Loading...';
+        
+        // Make API request to GetLongSummary endpoint
+        const apiUrl = `/api/user/getLongSummary?user=${encodeURIComponent(user)}&location=${encodeURIComponent(location)}`;
+        
+        fetch(apiUrl)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Display the JSON response
+                longSummaryResponse.textContent = JSON.stringify(data, null, 2);
+                loadingSpinner.style.display = 'none';
+                longSummaryResponse.style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                longSummaryResponse.textContent = `Error fetching long summary: ${error.message}`;
+                loadingSpinner.style.display = 'none';
+                longSummaryResponse.style.display = 'block';
+            })
+            .finally(() => {
+                getLongSummaryBtn.disabled = false;
+                getLongSummaryBtn.textContent = 'Get Long Weather Summary';
+            });
+    });
+});
+</script>
